@@ -1,14 +1,15 @@
-const functions = require("firebase-functions");
-const admin = require("firebase-admin");
-admin.initializeApp(functions.config().firebase);
+const functions = require("firebase-functions/v1");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+
+initializeApp();
 
 exports.helloWorld = functions.https.onRequest((request, response) => {
   response.send("Hello from Firebase!");
 });
 
 const createNotification = notification => {
-  return admin
-    .firestore()
+  return getFirestore()
     .collection("notification")
     .add(notification)
     .then(doc => console.log("Notification added", doc));
@@ -21,14 +22,13 @@ exports.projectCreated = functions.firestore
     const notification = {
       content: "Added a new project",
       user: `${project.authorFirstName} ${project.authorLastName}`,
-      time: admin.firestore.FieldValue.serverTimestamp()
+      time: FieldValue.serverTimestamp()
     };
     return createNotification(notification);
   });
 
 exports.userJoined = functions.auth.user().onCreate(user => {
-  return admin
-    .firestore()
+  return getFirestore()
     .collection("users")
     .doc(user.uid)
     .get()
@@ -37,7 +37,7 @@ exports.userJoined = functions.auth.user().onCreate(user => {
       const notification = {
         content: "Joined the Party",
         user: `${newUser.firstName} ${newUser.lastName}`,
-        time: admin.firestore.FieldValue.serverTimestamp()
+        time: FieldValue.serverTimestamp()
       };
       return createNotification(notification);
     });
